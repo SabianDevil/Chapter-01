@@ -1,0 +1,37 @@
+Ringkasan Bab 10: Pemodelan Bahasa dan Generasi Teks
+Bab ini mengupas fundamental Natural Language Processing (NLP) melalui tugas Pemodelan Bahasa (Language Modeling). Kita beralih dari sekadar mengklasifikasikan teks menjadi menghasilkan teks, menggunakan arsitektur rekuren yang lebih efisien dan strategi decoding cerdas.
+
+
+1. Konsep Teoretis Utama
+Bagian ini meletakkan dasar bagaimana mesin "belajar bicara" dan struktur matematika di baliknya.
+Pemodelan Bahasa (Language Modeling): Ini adalah seni memprediksi kelanjutan kalimat. Secara matematis, model menghitung probabilitas kata berikutnya berdasarkan riwayat kata-kata sebelumnya.
+Keunikan: Ini adalah tugas self-supervised (pembelajaran mandiri). Kita tidak perlu melabeli data secara manual; teks itu sendiri adalah labelnya. Dengan belajar memprediksi kata selanjutnya, model secara tidak sadar mempelajari tata bahasa (sintaksis) dan makna (semantik).
+Strategi N-gram: Untuk mengatasi masalah ukuran kosakata (vocabulary) yang meledak, teks seringkali tidak diproses kata per kata, melainkan dipecah menjadi potongan karakter (n-gram). Ini membuat model lebih tangguh terhadap typo dan kata-kata langka yang tidak ada di kamus pelatihan.
+
+Evolusi LSTM: Gated Recurrent Units (GRU): Diperkenalkan sebagai varian yang lebih ringkas dari LSTM.
+Penyederhanaan: Jika LSTM punya tiga gerbang, GRU menyatukan gerbang forget dan input menjadi satu Update Gate. GRU juga meleburkan Cell State dan Hidden State.
+Hasil: Komputasi lebih ringan dan cepat, namun performanya seringkali setara dengan LSTM untuk banyak tugas.
+Perplexity (Kebingungan): Akurasi bukanlah metrik yang ideal untuk teks. Kita menggunakan Perplexity.
+Definisi: Mengukur seberapa "terkejut" model melihat kata yang sebenarnya muncul.
+Interpretasi: Nilai yang rendah berarti model sangat yakin dan tepat; nilai tinggi berarti model bingung. Ini adalah eksponensial dari nilai cross-entropy.
+Seni Menghasilkan Kalimat (Decoding): Setelah model memprediksi probabilitas, bagaimana kita memilih kata yang akan ditulis?
+Greedy Decoding: Pendekatan "mata duitan". Selalu mengambil kata dengan peluang tertinggi saat ini tanpa mempedulikan masa depan. Hasilnya seringkali repetitif atau kaku.
+Beam Search: Pendekatan "strategis". Model menyimpan beberapa opsi (jalur) kandidat sekaligus (sebesar lebar beam). Di akhir kalimat, ia memilih jalur total yang paling masuk akal. Ini menghasilkan teks yang jauh lebih alami dan koheren.
+
+
+2. Panduan Visual
+Diagram dalam bab ini membantu memetakan alur data dan logika algoritma:
+
+Transformasi Data (Gbr 10.1): Visualisasi pipeline data. Teks mentah dipotong-potong menggunakan teknik windowing (jendela geser) untuk menciptakan ribuan pasang data latih (Input: "Saya makan", Target: "nasi").
+Anatomi GRU (Gbr 10.3 & 10.4): Skematik internal sel GRU yang memperlihatkan aliran tensor dan operasi gerbang, membandingkannya secara langsung dengan kompleksitas LSTM.
+Pohon Keputusan (Gbr 10.6): Ilustrasi cara kerja Beam Search yang bercabang-cabang, menunjukkan bagaimana algoritma menelusuri beberapa kemungkinan kalimat secara paralel sebelum memutuskan pemenangnya.
+
+
+3. Implementasi Kode
+Fokus implementasi ada pada efisiensi data dan logika generasi teks:
+
+Rekayasa Pipeline Data (Listing 10.3): Penggunaan teknik manipulasi tensor tingkat lanjut dengan tf.data. Metode .window() dan .flat_map() digunakan untuk mengiris teks panjang menjadi sekuens-sekuens pendek yang tumpang tindih (overlapping) secara efisien tanpa membebani memori.
+Arsitektur Many-to-Many (Listing 10.4): Saat melatih Language Model, setiap langkah waktu menghasilkan prediksi. Oleh karena itu, lapisan GRU dikonfigurasi dengan return_sequences=True. Kita tidak hanya butuh output di akhir kalimat, tapi di setiap kata.
+Metrik Kustom (Listing 10.5): Membuat sub-kelas dari tf.keras.metrics untuk menghitung Perplexity secara real-time selama pelatihan, membungkus logika matematika eksponensial di atas loss function.
+Mode Inferensi vs Pelatihan (Listing 10.6 & 10.7): Memisahkan model untuk pelatihan dan penggunaan nyata. Saat inferensi (membuat teks), kita harus mengelola state (ingatan) RNN secara manual, menyuapkan output langkah sebelumnya menjadi input langkah berikutnya secara berulang (loop).
+Logika Beam Search (Listing 10.8): Implementasi algoritma pencarian jalur terbaik menggunakan fungsi rekursif Python, memberikan gambaran konkret bagaimana komputer menimbang berbagai opsi kalimat sebelum "berbicara".
