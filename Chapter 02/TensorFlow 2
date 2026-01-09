@@ -1,17 +1,32 @@
-Konsep Utama dan Blok Bangunan
-1. Cara Kerja TensorFlow 2
-Berbeda dengan versi sebelumnya (TensorFlow 1) yang menggunakan eksekusi deklaratif, TensorFlow 2 mengadopsi gaya eksekusi imperatif atau yang dikenal sebagai Eager Execution.
-Eksekusi Imperatif: Dalam mode ini, operasi dijalankan segera setelah didefinisikan, seperti halnya kode Python biasa. Hal ini membuat proses debugging menjadi lebih mudah karena Anda bisa melihat hasil setiap operasi secara instan.
-Grafik Komputasi: Meskipun beroperasi secara imperatif, TensorFlow 2 masih membangun grafik komputasi di balik layar. Ini dilakukan secara otomatis oleh fitur bernama AutoGraph melalui dekorator @tf.function. Ketika sebuah fungsi dihiasi dengan @tf.function, TensorFlow akan melacak semua operasi yang ada di dalamnya dan mengompilasinya menjadi grafik komputasi yang efisien. Ini memungkinkan kode yang fleksibel sekaligus mendapatkan manfaat kinerja dari grafik yang dioptimalkan, terutama saat menjalankan banyak operasi berulang seperti dalam pelatihan jaringan saraf.
+Ringkasan Bab 2: Dinamika TensorFlow 2
+Bab ini mengupas lapisan dalam (internal) dari TensorFlow 2, menitikberatkan pada bagaimana data dikelola, diproses, dan bagaimana arsitektur ini beroperasi secara fundamental.
 
-2. Blok Bangunan Dasar TensorFlow
-Ada tiga komponen utama yang menjadi fondasi setiap program TensorFlow:
-1. tf.Variable: Ini adalah struktur data yang dapat diubah (mutable). Ia menyimpan parameter model seperti bobot dan bias yang nilainya akan terus berubah selama proses pelatihan melalui penurunan gradien. Sebuah tf.Variable harus memiliki bentuk (shape), nilai awal, dan tipe data.
-2. tf.Tensor: Ini adalah struktur data utama yang tidak dapat diubah (immutable). tf.Tensor mewakili data yang mengalir melalui grafik komputasi, seperti input, output, dan hasil perantara dari operasi. Setelah sebuah tf.Tensor dibuat, nilainya tidak dapat diubah. Tipe khusus dari tf.Tensor adalah EagerTensor yang nilainya dievaluasi secara langsung dalam mode eksekusi imperatif.
-3. tf.Operation: Ini adalah semua operasi komputasi yang dapat dijalankan pada tf.Tensor atau tf.Variable, seperti perkalian matriks (tf.matmul), konvolusi (tf.nn.convolution), dan operasi matematika lainnya.
 
-3. Operasi-operasi Jaringan Saraf
-membahas operasi-operasi matematika yang menjadi dasar dari sebagian besar jaringan saraf:
-- Perkalian Matriks: Digunakan dalam lapisan terhubung sepenuhnya (fully connected layers). Operasi tf.matmul melakukan perkalian matriks yang efisien pada tensor, bahkan untuk dimensi yang lebih tinggi.
-- Operasi Konvolusi: Inti dari Jaringan Saraf Konvolusional (CNN). Operasi konvolusi, seperti yang dilakukan oleh tf.nn.convolution, menerapkan sebuah jendela atau kernel untuk mengekstrak fitur dari data input, seperti mendeteksi tepi dalam gambar.
-- Operasi Pooling: Digunakan untuk mereduksi dimensi spasial dari data input. Operasi ini membantu membuat model lebih tahan terhadap variasi posisi objek dalam gambar. Contohnya adalah tf.nn.max_pool yang mengambil nilai maksimum dalam sebuah jendela.
+1. Pergeseran Paradigma: TF1 vs TF2
+Perbedaan paling krusial terletak pada metode eksekusinya:
+
+- Pendekatan Lama (TF1): Mengandalkan konsep Graph-based yang statis. Pengguna diwajibkan menyusun seluruh skema komputasi di awal, baru kemudian menjalankannya lewat sesi (tf.Session). Metode ini seringkali dianggap kaku dan menyulitkan proses pencarian kesalahan (debugging).
+- Pendekatan Baru (TF2): Menerapkan Eager Execution sebagai standar. Kode dieksekusi baris per baris secara langsung layaknya pemrograman Python pada umumnya. Ini menjadikan proses pengembangan lebih transparan dan interaktif.
+- Catatan Kinerja      : Walaupun Eager Execution mengutamakan kemudahan, performa tinggi tetap bisa dicapai menggunakan dekorator @tf.function. Fitur ini mengonversi fungsi Python menjadi grafik komputasi yang efisien, menggabungkan kecepatan eksekusi grafik dengan kemudahan penulisan kode.
+
+
+2. Tiga Pilar Utama TensorFlow
+Setiap kalkulasi dalam ekosistem ini bersandar pada tiga elemen fundamental:
+
+A. tf.Tensor (Wadah Data Statis) Ini adalah unit penyimpanan data utama berupa array multidimensi.
+Fungsi: Menampung segala jenis informasi, baik itu input mentah, hasil sementara, maupun output akhir (misalnya: data citra, suara, atau teks).
+Karakteristik: Memiliki tipe data (dtype) dan dimensi (shape) tertentu. Sifat utamanya adalah immutable, artinya isinya tidak bisa dimodifikasi setelah objek tersebut dibuat.
+
+B. tf.Variable (Wadah Data Dinamis) Berbeda dengan Tensor, komponen ini diciptakan khusus untuk bisa berubah nilainya (mutable).
+Fungsi: Menyimpan parameter model yang harus terus diperbarui, seperti weights (bobot) dan bias.
+Pentingnya: Tanpa variabel, model tidak bisa "belajar" karena tidak ada wadah untuk menyimpan pembaruan nilai saat proses pelatihan berlangsung. Nilainya tetap tersimpan (persisten) antar langkah eksekusi.
+
+C. tf.Operation (Mesin Pemroses) Ini adalah instruksi atau logika matematika yang memproses data.
+Cara Kerja: Menerima satu atau lebih Tensor sebagai bahan baku, memprosesnya, dan menghasilkan Tensor baru.
+Contoh: Mulai dari aritmatika dasar (tambah, kali) hingga fungsi kompleks dalam Deep Learning seperti aktivasi ReLU atau operasi konvolusi. Merekalah yang membentuk alur logika dalam sebuah model.
+
+3. Operasi Esensial pada Neural Network
+Bagian akhir bab ini menjelaskan penerapan komponen di atas dalam operasi matematika nyata:
+Perkalian Matriks (tf.matmul): Operasi aljabar linear yang menjadi fondasi lapisan Dense (jaringan terhubung penuh), di mana data input dikombinasikan dengan bobot.
+Konvolusi (tf.nn.conv2d): Jantung dari Convolutional Neural Networks (CNN), berfungsi memindai dan mengenali pola visual atau fitur spasial pada gambar.
+Pooling: Teknik perangkuman data (downsampling) untuk memperkecil ukuran dimensi spasial, sehingga beban komputasi berkurang dan model menjadi lebih toleran terhadap pergeseran posisi objek.
