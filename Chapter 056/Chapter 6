@@ -1,0 +1,26 @@
+Ringkasan Bab 6: Visi Komputer Tingkat Lanjut & Arsitektur Inception
+Bab ini menandai transisi dari teori dasar menuju rekayasa Deep Learning tingkat produksi. Fokus utamanya adalah penerapan arsitektur CNN modern untuk menaklukkan dataset yang kompleks, serta pentingnya audit data sebelum pelatihan dimulai.
+
+
+1. Landasan Teori
+Bagian ini memperkenalkan strategi untuk membangun jaringan yang sangat dalam (deep) namun tetap efisien secara komputasi.
+Audit Data Pra-Pemodelan (EDA): Bab ini menyoroti bahwa menulis kode model bukanlah langkah pertama. Langkah vital yang sering diabaikan adalah bedah data (Exploratory Data Analysis). Tujuannya adalah mendeteksi "ranjau" seperti ketimpangan distribusi kelas, anomali, atau korupsi data yang dapat menyabotase performa model di kemudian hari.
+Terobosan Inception Net v1 (GoogLeNet): Alih-alih hanya menumpuk lapisan secara vertikal (semakin dalam), arsitektur ini memperkenalkan konsep "melebarkan" jaringan.
+Blok Inception: Ini adalah modul cerdas yang menjalankan filter konvolusi dengan berbagai ukuran (1x1, 3x3, 5x5) serta pooling secara bersamaan (paralel).
+Manfaat: Model dapat menangkap detail halus (mikro) dan pola besar (makro) dalam satu langkah waktu yang sama.
+Strategi "Bottleneck" (Konvolusi 1x1): Solusi elegan untuk menekan biaya komputasi. Konvolusi 1x1 bertindak sebagai gerbang kompresi yang mengurangi ketebalan (depth) kanal fitur sebelum data masuk ke lapisan konvolusi yang lebih berat (3x3 atau 5x5). Ini memangkas jumlah parameter secara drastis tanpa mengorbankan informasi penting.
+Penyelamat Gradien (Auxiliary Classifiers): Masalah utama jaringan yang sangat dalam adalah vanishing gradient (hilangnya sinyal pembelajaran sebelum mencapai lapisan awal). Inception v1 mengatasi ini dengan menambahkan cabang output tambahan di tengah jaringan. Cabang ini menyuntikkan sinyal loss tambahan, memastikan lapisan-lapisan awal tetap menerima pembaruan bobot yang signifikan selama pelatihan.
+
+
+2. Panduan Visual
+Pemahaman spasial terhadap arsitektur dan data sangat ditekankan melalui diagram berikut:
+Hierarki Direktori (Gbr 6.4): Peta visual struktur folder dataset tiny-imagenet-200. Memahami bagaimana sub-folder pelatihan dan validasi disusun adalah prasyarat mutlak untuk mengonfigurasi pemuat data (data loader) dengan benar.
+Anatomi Inception (Gbr 6.10): Skema makro yang membedah tubuh GoogLeNet menjadi tiga segmen utama: Stem (batang utama/input awal), rangkaian Blok Inception (tubuh), dan Output Tambahan (cabang samping).
+Mekanisme Blok (Gbr 6.14): Diagram mikro yang memperlihatkan bagaimana filter 1x1 disisipkan sebelum filter 3x3 dan 5x5 untuk melakukan reduksi dimensi. Ini adalah kunci visual untuk memahami efisiensi model ini.
+
+
+3. Implementasi Kode
+Bagian teknis berfokus pada modularitas dan manajemen aliran data:
+Pemetaan Semantik (Listing 6.1): Penggunaan Pandas untuk menerjemahkan kode kelas yang kriptik (misalnya ID folder) menjadi label teks yang dapat dibaca manusia (seperti "kucing", "pesawat").
+Manajemen Aliran Data: Teknik menyuplai data ke model secara efisien. Penulis membedakan strategi untuk data latih (menggunakan flow_from_directory yang memindai folder) dan data validasi (menggunakan flow_from_dataframe untuk fleksibilitas lebih tinggi).
+Desain Modular (Listing 6.3 - 6.6): Contoh prima dari coding yang bersih. Alih-alih menulis satu blok kode raksasa, arsitektur Inception dipecah menjadi fungsi-fungsi kecil: satu fungsi untuk stem, satu untuk blok inception, dan satu untuk auxiliary output. Fungsi-fungsi ini kemudian "dijahit" menjadi satu model utuh menggunakan Keras Functional API.
