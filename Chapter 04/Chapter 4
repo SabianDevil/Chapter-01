@@ -1,0 +1,53 @@
+Ringkasan Bab 4: Langkah Awal Menuju Deep Learning
+Bab ini merupakan panduan praktis untuk menerapkan tiga pilar utama arsitektur Deep Learning menggunakan ekosistem TensorFlow dan Keras. Fokus utamanya adalah transisi dari teori ke implementasi kode nyata.
+
+
+1. Jaringan Terhubung Penuh (Fully Connected Networks - FCN)
+Bagian ini menyoroti tantangan Optimasi Hiperparameter. Menemukan kombinasi parameter yang sempurna membutuhkan sumber daya komputasi yang besar karena banyaknya variasi model yang harus diuji.
+
+A. Eksplorasi Data (Kasus: MNIST) Kita menggunakan dataset klasik MNIST (angka tulisan tangan).
+Karakteristik: Dataset ini dimuat tanpa label (untuk simulasi tugas unsupervised).
+Pra-pemrosesan: Data dinormalisasi agar berada dalam rentang skala yang kecil, lalu diubah bentuknya (reshape) dari format gambar 2D (28x28) menjadi vektor 1D (784 unit).
+
+B. Studi Kasus: Denoising Autoencoder FCN sering disamakan dengan MLP (Multilayer Perceptron). Bedanya, MLP identik dengan tugas supervised (berlabel), sedangkan FCN dalam konteks Autoencoder digunakan untuk tugas unsupervised.
+Untuk melatih model agar lebih tangguh, kita menerapkan teknik "perusakan" data sengaja:
+Masking: Menggunakan distribusi binomial untuk menutupi sebagian piksel gambar (misalnya 50% gambar dibuat hitam/hilang).
+Tujuan: Memaksa model untuk merekonstruksi gambar utuh dari input yang rusak tersebut. Ini berguna untuk memperbaiki kualitas gambar, menghilangkan noise variasi pencahayaan, atau memperbaiki artefak kompresi JPEG.
+
+
+2. Jaringan Saraf Konvolusional (CNN)
+CNN adalah standar emas untuk klasifikasi gambar karena kemampuannya menangani data visual dengan efisiensi tinggi.
+
+A. Persiapan Data (Kasus: CIFAR-10) Menggunakan tensorflow_datasets, kita memuat dataset CIFAR-10.
+Pipeline Data: Citra dikonversi ke tipe float32, dan label kategori diubah menjadi format vektor one-hot encoding.
+Efisiensi: Menggunakan fungsi .map() dan .batch() untuk memastikan aliran data lancar ke model.
+
+B. Mengapa CNN Unggul?
+Invariansi Spasial: CNN memproses gambar sebagai struktur 2D (panjang x lebar), berbeda dengan FCN yang "memipihkan" gambar menjadi 1D sehingga kehilangan informasi posisi piksel yang berdekatan.
+Efisiensi Parameter: Menggunakan kernel (filter) kecil yang digeser ke seluruh gambar. Ini jauh lebih hemat memori dibandingkan FCN di mana setiap input harus terhubung ke setiap output.
+
+C. Arsitektur dan Dimensi Model dibangun menggunakan Conv2D (ekstraksi fitur), Flatten (perataan), dan Dense (klasifikasi). Tabel berikut menggambarkan transformasi dimensi tensor saat melewati lapisan CNN:
+
+Komponen	    Representasi         Dimensi	      Contoh Nyata
+Input	Batch   Tinggi               Lebar          Channel Masuk	[32, 64, 64, 3] (Batch 32 gambar RGB)
+Filter	      Tinggi               Lebar          Channel Masuk, Channel Keluar	[5, 5, 3, 16] (16 filter ukuran 5x5)
+Output	      Batch                Tinggi         Lebar, Channel Keluar	[32, 64, 64, 16] (Hasil ekstraksi fitur)
+
+Catatan Penting: Penggunaan konvolusi bertingkat akan mengecilkan dimensi gambar secara otomatis. Untuk mencegah hilangnya informasi di tepi gambar, teknik Padding (penambahan piksel di pinggir citra) mutlak diperlukan.
+
+3. Jaringan Saraf Rekuren (RNN)
+Berbeda dengan dua arsitektur sebelumnya, RNN memiliki "ingatan". Ini membuatnya ideal untuk data deret waktu (time-series) di mana urutan data masa lalu mempengaruhi masa depan.
+
+A. Persiapan Data (Kasus: Level CO2)
+Sumber: Data konsentrasi CO2 global diunduh dan diproses menggunakan Pandas.
+Windowing: Data deret waktu dipecah menjadi potongan-potongan kecil (sekuens). Misalnya, menggunakan data 12 bulan ke belakang untuk memprediksi bulan ke-13.
+
+B. Implementasi Model (Elman Networks) Model dibangun menggunakan lapisan SimpleRNN.
+Isu Dimensi: Tantangan teknis utama RNN adalah bentuk tensor inputnya. RNN wajib menerima input 3D: [Batch, Time_Steps, Features]. Jika kita hanya memberikan data 2D, TensorFlow akan mengeluarkan error.
+Solusi: Kita harus melakukan reshape pada array NumPy sebelum memasukkannya ke dalam fungsi .fit().
+
+C. Prediksi Masa Depan Setelah model dilatih, prediksi dilakukan secara iteratif (loop):
+Ambil data sejarah terakhir.
+Prediksi satu langkah ke depan.
+Gabungkan hasil prediksi ke dalam data sejarah.
+Ulangi proses untuk memprediksi langkah waktu berikutnya (misalnya untuk 5 tahun ke depan).
