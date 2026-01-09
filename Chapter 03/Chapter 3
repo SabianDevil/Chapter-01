@@ -1,0 +1,37 @@
+Ringkasan Bab 3: Konstruksi Model Keras dan Manajemen Data
+Bab ini menandai transisi dari teori ke praktik, dengan dua agenda utama: strategi merancang arsitektur model neural network dan teknik efisien untuk menyuplai data ke dalam model tersebut.
+
+
+1. Paradigma Perancangan Model di Keras
+Keras menawarkan tiga pendekatan berbeda dalam membangun kerangka model, tergantung pada tingkat kompleksitas dan kendali yang Anda butuhkan:
+
+A. API Sekuensial (The Sequential API)
+Karakteristik: Pendekatan paling dasar dan ramah pemula.
+Mekanisme: Model disusun sebagai tumpukan lapisan (stack of layers) yang lurus. Data mengalir satu arah dari input ke output tanpa penyimpangan.
+Penggunaan Ideal: Kasus standar dengan satu jalur masuk dan satu jalur keluar, di mana topologi model bersifat sederhana dan linear.
+
+B. API Fungsional (The Functional API)
+Karakteristik: Menawarkan keluwesan struktur yang lebih tinggi dibanding metode sekuensial.
+Mekanisme: Memperlakukan model sebagai graf berarah (Directed Acyclic Graph). Ini memungkinkan arsitektur yang memiliki cabang, berbagi lapisan (shared layers), serta memiliki banyak input atau output sekaligus.
+Penggunaan Ideal: Standar industri untuk model Deep Learning modern yang rumit, seperti arsitektur ResNet atau Inception yang memerlukan konektivitas non-linear.
+
+C. API Sub-Classing (The Sub-Classing API)
+Karakteristik: Memberikan kebebasan penuh bagi pengembang (sering digunakan dalam riset).
+Mekanisme: Mengadopsi konsep Pemrograman Berorientasi Objek (OOP). Anda membuat kelas turunan dari tf.keras.Model, mendefinisikan lapisan dalam fungsi inisialisasi (__init__), dan menulis sendiri logika alur data dalam fungsi call().
+Penggunaan Ideal: Skenario eksperimental di mana Anda perlu menyisipkan logika matematika kustom atau perilaku dinamis yang tidak didukung oleh API standar.
+
+
+2. Mekanisme Suplai Data (Data Ingestion)
+Bagian ini membahas strategi agar "bahan bakar" (data) dapat masuk ke dalam model secara lancar dan cepat. Ada tiga metode utama:
+
+A. API tf.data
+Fungsi: Solusi utama untuk membangun saluran data (data pipeline) berkinerja tinggi.
+Keunggulan: Mampu menangani pembacaan, transformasi, dan pemuatan data secara paralel. Fitur utamanya adalah prefetching, yang memastikan GPU tidak pernah menganggur menunggu data siap, sangat krusial untuk dataset berskala masif yang tidak muat di RAM.
+
+B. Keras ImageDataGenerator
+Fungsi: Metode klasik yang spesifik untuk pengolahan citra (Computer Vision).
+Keunggulan: Fokus utamanya adalah Data Augmentation secara real-time. Saat model dilatih, generator ini secara acak memodifikasi gambar (memutar, menggeser, zoom) untuk memperkaya variasi data, sehingga model menjadi lebih tangguh dan terhindar dari overfitting.
+
+C. Paket tensorflow-datasets
+Fungsi: Perpustakaan utilitas berisi katalog dataset publik yang populer.
+Keunggulan: Menyederhanakan proses akses data standar benchmark (seperti MNIST atau ImageNet). Anda tidak perlu repot mengunduh atau memformat ulang manual; data langsung siap pakai dalam format tf.data.Dataset.
