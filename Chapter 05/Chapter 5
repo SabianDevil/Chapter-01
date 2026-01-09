@@ -1,0 +1,36 @@
+Ringkasan Bab 5: Puncak Evolusi Deep Learning: Transformer
+Bab ini mengupas tuntas arsitektur Transformer, teknologi mutakhir yang kini mendominasi pemrosesan bahasa alami (NLP). Diperkenalkan oleh Vaswani dkk. melalui makalah legendaris "Attention is All You Need", arsitektur ini menjadi fondasi bagi model-model raksasa milik Google, OpenAI, dan Facebook, terutama karena keunggulannya dalam tugas penerjemahan mesin yang melampaui kemampuan model sebelumnya.
+
+
+1. Konversi Bahasa ke Angka (Tokenisasi)
+Sebelum sebuah kalimat dapat diproses oleh mesin, ia harus diterjemahkan ke dalam format numerik.
+Logika: Komputer tidak memahami kata, hanya angka. Oleh karena itu, kita perlu membangun sebuah "kamus" di mana setiap kata unik dipetakan ke sebuah ID (bilangan bulat).
+Ilustrasi: Jika kata "I" = 1, "went" = 2, "to" = 3, "the" = 4, "beach" = 5. Maka kalimat "I went to the beach" akan masuk ke dalam model sebagai vektor [1, 2, 3, 4, 5].
+
+
+2. Anatomi Inti Transformer
+Arsitektur ini meninggalkan konsep rekursif (RNN) dan beralih sepenuhnya ke mekanisme attention. Berikut komponen vitalnya:
+
+A. Struktur Encoder-Decoder Transformer bekerja dalam dua fase:
+Encoder: Bertugas "membaca" dan memahami seluruh konteks kalimat input sekaligus untuk menciptakan representasi makna yang utuh.
+Decoder: Bertugas "menulis" atau menghasilkan output (seperti terjemahan) kata demi kata (autoregresif) berdasarkan pemahaman dari Encoder.
+
+B. Mekanisme Self-Attention Ini adalah jantung dari Transformer.
+Masalah RNN: RNN membaca kata satu per satu secara urut, sehingga sering lupa konteks di awal kalimat.
+Solusi Attention: Mekanisme ini memungkinkan model melihat seluruh kata sekaligus. Ia menghitung seberapa kuat hubungan (relevansi) antara satu kata dengan kata lainnya dalam kalimat yang sama.
+Komponen Matematis: Menggunakan tiga vektor utama: Query (Pertanyaan), Key (Kunci), dan Value (Nilai) untuk menghitung bobot perhatian.
+
+C. Masked Self-Attention Varian khusus yang diterapkan pada Decoder.
+Fungsi: Mencegah model "mengintip" jawaban. Saat memprediksi kata ke-3, model tidak boleh melihat kata ke-4. Masking menutup akses ke token masa depan agar proses pembelajaran berjalan jujur dan valid.
+
+D. Multi-Head Attention Daripada hanya memiliki satu fokus perhatian, Transformer menjalankan beberapa mekanisme attention secara paralel.
+Tujuan: Agar model bisa menangkap berbagai nuansa makna yang berbeda (misalnya: satu head fokus pada tata bahasa, head lain fokus pada hubungan semantik antar kata) secara bersamaan.
+
+
+3. Visualisasi dan Implementasi Kode
+Bab ini menekankan pemahaman melalui grafik dan praktik pengkodean:
+Visualisasi Kunci: Buku ini menyajikan diagram alur data dari teks mentah ke vektor numerik, serta diagram matematis detail tentang bagaimana matriks Query dikalikan dengan Key (Q.KT) lalu dinormalisasi dengan Softmax untuk mendapatkan bobot perhatian.
+Implementasi Keras: Fokus utama adalah penggunaan Sub-classing API.
+Anda diajak membangun kelas SelfAttentionLayer dari nol.
+Kemudian merakitnya menjadi blok EncoderLayer dan DecoderLayer.
+Akhirnya, menyatukan semua komponen (termasuk Embedding) menjadi satu model Transformer utuh yang siap dilatih.
