@@ -1,0 +1,42 @@
+Ringkasan Bab 8: Bedah Piksel dengan Segmentasi Gambar
+Bab ini meninggalkan ranah klasifikasi global (satu label untuk satu gambar) dan beralih ke tugas yang jauh lebih presisi: Segmentasi Gambar. Di sini, kita melatih model untuk menjadi "ahli bedah" digital yang mampu melabeli setiap piksel secara individual.
+
+
+1. Konsep Teoretis Utama
+Fondasi teori dalam bab ini bergeser dari pengenalan pola sederhana ke pemahaman konteks spasial yang mendalam.
+Segmentasi Semantik vs. Instans:
+
+Segmentasi Semantik: Mengelompokkan piksel berdasarkan kelasnya (misal: "langit", "jalan", "orang"). Jika ada lima orang berkerumun, mereka semua dianggap sebagai satu entitas "orang".
+Segmentasi Instans: Lebih mendetail, memisahkan individu dalam kelas yang sama (misal: "orang A", "orang B", "orang C"). Bab ini berfokus pada pendekatan Semantik.
+
+Evolusi Arsitektur: DeepLab v3: Alih-alih menggunakan desain simetris "U-Net" yang klasik, bab ini memperkenalkan DeepLab v3. Kekuatannya terletak pada penggunaan backbone CNN yang sudah dilatih sebelumnya (seperti ResNet-50) yang dimodifikasi khusus untuk tugas segmentasi.
+Inovasi Konvolusi Atrous (Dilated): Ini adalah senjata rahasia DeepLab.
+Konsep: Bayangkan sebuah filter konvolusi yang "renggang" atau berlubang.
+Fungsi: Memungkinkan model memiliki Receptive Field (jangkauan pandang) yang luas tanpa harus menurunkan resolusi gambar atau menambah jumlah parameter. Model bisa melihat konteks global tanpa kehilangan detail tepi objek.
+ASPP (Atrous Spatial Pyramid Pooling): Modul ini bertindak sebagai mata majemuk model.
+Cara Kerja: Menerapkan beberapa konvolusi atrous dengan tingkat kerenggangan (dilation rate) yang berbeda secara paralel.
+Hasil: Model mampu menangkap objek dalam berbagai skala (kecil, sedang, besar) secara bersamaan, menghasilkan peta fitur yang kaya akan konteks.
+
+Penanganan Error dan Evaluasi:
+Fungsi Loss: Karena piksel latar belakang sering mendominasi gambar (ketimpangan kelas), digunakan Dice Loss yang fokus pada irisan area (overlap) dan Weighted Cross-Entropy.
+Metrik: Standar emas yang digunakan adalah mIoU (Mean Intersection over Union), yang menghitung seberapa akurat area prediksi berimpit dengan area sebenarnya.
+
+
+2. Panduan Visual
+Buku ini menggunakan visualisasi untuk menjelaskan konsep abstrak:
+Hierarki Segmentasi (Gbr 8.1): Mempertegas bedanya memberi label pada "kumpulan orang" (Semantik) vs "individu" (Instans).
+Mekanisme Dilasi (Gbr 8.9): Diagram teknis yang menunjukkan bagaimana filter 3x3 yang "dilubangi" bisa mencakup area input yang luas secara efisien.
+Anatomi ASPP (Gbr 8.11): Skema aliran data yang menunjukkan bagaimana input dipecah ke berbagai cabang paralel dan kemudian disatukan kembali untuk prediksi akhir.
+
+
+3. Implementasi Kode dan Pipeline
+Bagian teknis berfokus pada rekayasa data yang kuat dan kustomisasi Keras:
+Manipulasi Citra Terpalet (Listing 8.2): Teknik menangani mask segmentasi yang disimpan dalam format warna terindeks (palet) menggunakan PIL dan NumPy, trik hemat memori yang umum di dataset segmentasi.
+Sinkronisasi Augmentasi (Listing 8.3 & 8.6): Tantangan utama dalam segmentasi: Jika Anda membalik (flip) gambar input secara horizontal, Anda wajib membalik gambar target (mask) juga. Kode ini mendemonstrasikan cara menjaga sinkronisasi tersebut dalam pipeline tf.data.
+Jembatan Python-TensorFlow: Penggunaan tf.numpy_function untuk membungkus logika pemrosesan gambar kustom agar bisa berjalan mulus di dalam graf eksekusi TensorFlow yang ketat.
+
+Konstruksi Model Modular:
+Modifikasi ResNet (8.8 - 8.10): Mengubah blok ResNet standar agar mendukung konvolusi atrous.
+Modul ASPP (8.11): Membangun piramida spasial sebagai komponen terpisah.
+Perakitan (8.12): Menggabungkan Backbone + ASPP menjadi satu model utuh.
+Metrik Kustom (Listing 8.14+): Contoh advanced dalam memperluas kelas tf.keras.metrics. Kita tidak hanya menggunakan metrik bawaan, tetapi menulis logika matematika sendiri untuk menghitung mIoU dan Dice Score secara real-time selama pelatihan.
