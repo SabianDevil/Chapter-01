@@ -1,0 +1,33 @@
+Ringkasan Bab 7: Optimalisasi CNN dan Interpretabilitas Model
+Bab ini melangkah lebih jauh dari sekadar membangun model yang "bisa jalan". Fokus utamanya adalah transformasi model dari standar menjadi superior melalui teknik regularisasi, adopsi arsitektur hibrida modern, dan membuka "kotak hitam" AI untuk memahami alasan di balik keputusannya.
+
+
+1. Strategi Pertahanan Terhadap Overfitting
+Tantangan terbesar dalam melatih model besar adalah overfitting (menghafal data, bukan memahami pola). Bab ini menawarkan tiga perisai utama:
+Augmentasi Data (Synthetic Data Expansion): Alih-alih mencari data baru secara manual, kita memanipulasi data yang sudah ada. Gambar diputar, digeser, diperbesar, atau diubah pencahayaannya secara acak. Ini memaksa model untuk mengenali objek dalam berbagai kondisi, bukan hanya menghafal posisi piksel tertentu.
+Dropout (Digital Amnesia): Sebuah metode pelatihan yang "kejam" namun efektif. Secara acak, sistem akan mematikan sebagian neuron di setiap langkah pelatihan.
+Tujuannya: Mencegah "kerja sama" yang berlebihan antar neuron tertentu (ko-adaptasi). Model dipaksa mencari jalur alternatif dan fitur yang lebih kuat untuk mengambil keputusan.
+Pengereman Otomatis (Early Stopping): Mekanisme pengaman yang memantau kinerja model pada data validasi. Jika akurasi berhenti meningkat (stagnan) atau malah memburuk, pelatihan dihentikan seketika. Ini mencegah model berlatih terlalu lama yang berujung pada penghafalan data latih.
+
+
+2. Evolusi Arsitektur: Menuju "Minception"
+Bab ini memperkenalkan arsitektur kustom bernama "Minception", yang merupakan versi ringkas dari Inception-ResNet v2. Ini menggabungkan dua filosofi desain utama:
+Normalisasi Batch (Batch Normalization): Teknik menstandarisasi input di setiap lapisan jaringan. Ini menjaga distribusi data tetap stabil, memungkinkan penggunaan learning rate yang lebih tinggi, dan mempercepat konvergensi model secara signifikan.
+Koneksi Residual (Skip Connections): Terobosan yang memungkinkan pembangunan jaringan yang sangat dalam.
+Cara Kerja: Menciptakan "jalan tol" bagi data untuk melompati beberapa lapisan dan langsung digabungkan dengan output lapisan berikutnya.
+Manfaat: Mengatasi masalah hilangnya gradien (vanishing gradient), memastikan sinyal pembelajaran tetap kuat dari lapisan akhir hingga awal.
+Pembelajaran Transfer (Transfer Learning): Strategi efisiensi pamungkas. Daripada melatih otak bayi dari nol, kita "meminjam" otak model raksasa (seperti model yang dilatih di ImageNet) dan menyesuaikannya. Kita hanya perlu melatih ulang lapisan akhir (fine-tuning) untuk tugas spesifik kita, menghemat waktu komputasi secara drastis.
+
+
+3. Membuka Kotak Hitam: Grad-CAM
+Bagian ini membahas Explainable AI (XAI). Kita menggunakan teknik Grad-CAM (Gradient-weighted Class Activation Mapping) untuk menginterogasi model.
+Mekanisme: Dengan melacak aliran gradien pada lapisan konvolusi terakhir, kita bisa memvisualisasikan bagian mana dari gambar yang paling "memancing" respons model.
+Output: Peta panas (heatmap) yang menunjukkan, misalnya, bahwa model memprediksi "Anjing" karena melihat bentuk telinga dan moncongnya, bukan karena warna latar belakang rumput.
+
+
+4. Implementasi Teknis dan Kode
+Aspek praktis dalam bab ini meliputi:
+Konfigurasi Generator: Kode demonstrasi untuk mengatur parameter liar pada ImageDataGenerator guna menciptakan variasi data latih yang ekstrim namun realistis.
+Desain Modular: Konstruksi blok inception_resnet (tipe A dan B) serta blok reduksi yang ditulis sebagai fungsi terpisah untuk menjaga kebersihan kode.
+Callback Pintar: Penerapan ReduceLROnPlateau yang secara otomatis mengecilkan learning rate saat model mulai kesulitan belajar, dikombinasikan dengan EarlyStopping.
+Adaptasi Model Pre-trained: Cara memanggil InceptionResNetV2 dari pustaka Keras, membuang bagian kepalanya (include_top=False), dan menyambungkannya dengan lapisan klasifikasi baru milik kita sendiri.
